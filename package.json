@@ -1,10 +1,9 @@
 {
   "name": "kas-predict",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": {
-    "check": "node --check api/predict.js && node --check api/today.js"
-  }
+  "scripts": {"dev":"next dev","build":"prisma generate && next build","start":"next start","lint":"next lint","typecheck":"tsc --noEmit","test":"vitest run"},
+  "dependencies": {"@google/genai":"^1.12.0","@prisma/client":"^6.7.0","next":"^15.3.2","react":"^19.0.0","react-dom":"^19.0.0","zod":"^3.24.4"},
+  "devDependencies": {"@types/node":"^22.15.0","@types/react":"^19.1.0","@types/react-dom":"^19.1.0","prisma":"^6.7.0","typescript":"^5.8.3","vitest":"^3.1.2"},
+  "engines":{"node":">=20"}
 }

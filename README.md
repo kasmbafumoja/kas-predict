@@ -1,29 +1,36 @@
 # KAS PREDICT
 
-KAS PREDICT est l’analyseur football créé par **Kas Fumoja**. L’application affiche les matchs disponibles du jour, puis utilise Gemini côté serveur pour produire des probabilités, un score exact estimé et une alternative.
+KAS PREDICT est l’analyseur football créé par **Kas Fumoja**, pour un public francophone en RDC. Les probabilités sont calculées par un modèle Poisson déterministe. Gemini 2.5 Flash-Lite rédige uniquement le commentaire et peut être désactivé sans empêcher l’application de servir les pages.
 
-## Configuration de la clé Gemini
+## Déploiement simplifié
 
-1. Dans GitHub, ouvre **Settings → Secrets and variables → Actions → New repository secret**.
-2. Crée le secret `GEMINI_API_KEY` avec ta clé Google AI Studio.
-3. Pour l’hébergement serverless utilisé par ce dépôt, ajoute aussi `GEMINI_API_KEY` dans les variables d’environnement de la plateforme de déploiement (par exemple Vercel). Un secret GitHub n’est pas automatiquement disponible dans le runtime d’une application déjà déployée.
-4. Tu peux définir `GEMINI_MODEL` si tu veux changer de modèle. La valeur par défaut est `gemini-2.0-flash`.
+Le propriétaire ne crée qu’une seule variable :
 
-En local, copie `.env.example` vers `.env` et renseigne la clé. Ne publie jamais `.env`, une clé `AIza...`, ni une clé d’un autre fournisseur dans le code.
-
-## Fonctionnalités
-
-- calendrier public des matchs du jour via `api/today.js` ;
-- analyse Gemini structurée en JSON via `api/predict.js` ;
-- probabilités pour les marchés principaux ;
-- score exact principal et scénario alternatif ;
-- interface mobile responsive et partage WhatsApp ;
-- clé API uniquement côté serveur.
-
-## Vérification
-
-```bash
-npm run check
+```env
+GEMINI_API_KEY=
 ```
 
-Les prédictions sont indicatives et ne garantissent pas un résultat sportif.
+Dans Vercel, utilise **Storage → Create Database → Postgres**. Les variables Postgres sont injectées automatiquement. L’application lit `POSTGRES_PRISMA_URL` puis `DATABASE_URL` pour l’URL applicative, et `POSTGRES_URL_NON_POOLING` puis `DIRECT_URL` pour les migrations. Aucune clé de cotes, Redis ou secret Cron n’est obligatoire.
+
+Si `GEMINI_API_KEY` manque, l’application démarre quand même : les probabilités et l’historique fonctionnent, et le commentaire utilise un texte de repli généré côté serveur.
+
+## Fonctionnement
+
+- Fixtures et scores publics via ESPN.
+- Cotes dérivées localement par `deriveOdds(probability)` ; aucune API externe obligatoire.
+- Cache Next natif : 60 secondes pour les fixtures et 900 secondes pour une prédiction.
+- Rate limit mémoire : 10 requêtes par minute par IP. Cette limite n’est pas partagée entre les instances Vercel ; le cache absorbe les répétitions.
+- Cron Vercel toutes les dix minutes, accepté via `x-vercel-cron` ou `CRON_SECRET` si cette variable est fournie.
+- Probabilités, score exact et résolution des marchés déterministes ; Gemini ne produit jamais de chiffre.
+
+## Développement
+
+```bash
+npm install
+npx prisma generate
+npm test
+npm run typecheck
+npm run build
+```
+
+Les routes principales sont `/`, `/api/fixtures`, `/api/match/[id]`, `/api/predict`, `/api/bilan` et `/api/cron/grade`. Les prédictions sont indicatives, réservées aux adultes et ne garantissent aucun gain.

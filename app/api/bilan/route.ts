@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {db} from "@/lib/db";
+export async function GET(){try{const [total,won,lost,voided]=await Promise.all([db.prediction.count(),db.prediction.count({where:{result:'won'}}),db.prediction.count({where:{result:'lost'}}),db.prediction.count({where:{result:'void'}})]);const settled=won+lost;return NextResponse.json({success:true,total,won,lost,void:voided,hitRate:settled?won/settled:0,roi:null,streak:[]})}catch{return NextResponse.json({success:false,error:'Bilan indisponible'},{status:503})}}
