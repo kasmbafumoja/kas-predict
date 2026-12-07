@@ -1,2 +1,6 @@
-export type Odds={option:string;odds:number;implied:number;value:boolean};
-export async function getOdds(home:string,away:string):Promise<Odds[]>{if(!process.env.ODDS_API_KEY)return[];try{const r=await fetch('https://api.the-odds-api.com/v4/sports/soccer/odds/?regions=eu&markets=h2h&oddsFormat=decimal&bookmakers=bet365',{headers:{'x-api-key':process.env.ODDS_API_KEY},next:{revalidate:300}});if(!r.ok)return[];const events=await r.json();const event=events.find((e:any)=>e.home_team===home&&e.away_team===away);const prices=event?.bookmakers?.[0]?.markets?.[0]?.outcomes??[];return prices.map((o:any)=>({option:o.name,odds:Number(o.price),implied:1/Number(o.price),value:false}));}catch(error){console.error('Odds error',error);return[]}}
+export type DerivedOdds = { odds: number; source: "model" | "market" };
+export function deriveOdds(probability: number): DerivedOdds {
+  const safe = Math.max(0.0001, Math.min(1, probability));
+  const odds = Math.max(1.01, Math.min(99, Math.round((1 / safe) * 1.06 * 100) / 100));
+  return { odds, source: "model" };
+}
