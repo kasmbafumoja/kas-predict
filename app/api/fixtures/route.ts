@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from "next/server";import {z} from "zod";import {getFixtures} from "@/lib/fixtures";
+export const revalidate=60;
+export async function GET(req:NextRequest){const raw=req.nextUrl.searchParams.get('date')??new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kinshasa'}).format(new Date());const parsed=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).safeParse(raw);if(!parsed.success)return NextResponse.json({success:false,error:'Date invalide'},{status:400});try{return NextResponse.json({success:true,date:raw,fixtures:await getFixtures(raw)},{headers:{'Cache-Control':'s-maxage=60, stale-while-revalidate=120'}})}catch{return NextResponse.json({success:false,error:'Fixtures indisponibles'},{status:502})}}

@@ -1,29 +1,30 @@
 # KAS PREDICT
 
-KAS PREDICT est l’analyseur football créé par **Kas Fumoja**. L’application affiche les matchs disponibles du jour, puis utilise Gemini côté serveur pour produire des probabilités, un score exact estimé et une alternative.
+KAS PREDICT est l’analyseur football créé par **Kas Fumoja**, pour un public francophone en RDC. Cette version utilise Next.js App Router, TypeScript strict, Prisma/Postgres et un modèle Poisson déterministe. Gemini 2.5 Flash-Lite rédige uniquement le commentaire : il ne produit aucune probabilité, cote ou notation.
 
-## Configuration de la clé Gemini
+## Variables d’environnement
 
-1. Dans GitHub, ouvre **Settings → Secrets and variables → Actions → New repository secret**.
-2. Crée le secret `GEMINI_API_KEY` avec ta clé Google AI Studio.
-3. Pour l’hébergement serverless utilisé par ce dépôt, ajoute aussi `GEMINI_API_KEY` dans les variables d’environnement de la plateforme de déploiement (par exemple Vercel). Un secret GitHub n’est pas automatiquement disponible dans le runtime d’une application déjà déployée.
-4. Tu peux définir `GEMINI_MODEL` si tu veux changer de modèle. La valeur par défaut est `gemini-2.0-flash`.
+Copie `.env.example` en `.env` et renseigne `DATABASE_URL`, `GEMINI_API_KEY`, `ODDS_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET` et `NEXT_PUBLIC_SITE_URL`. Les clés restent côté serveur. Pour Vercel, ajoute-les dans Project Settings → Environment Variables. Pour GitHub, ajoute au minimum `GEMINI_API_KEY` dans Settings → Secrets and variables → Actions.
 
-En local, copie `.env.example` vers `.env` et renseigne la clé. Ne publie jamais `.env`, une clé `AIza...`, ni une clé d’un autre fournisseur dans le code.
-
-## Fonctionnalités
-
-- calendrier public des matchs du jour via `api/today.js` ;
-- analyse Gemini structurée en JSON via `api/predict.js` ;
-- probabilités pour les marchés principaux ;
-- score exact principal et scénario alternatif ;
-- interface mobile responsive et partage WhatsApp ;
-- clé API uniquement côté serveur.
-
-## Vérification
+## Développement
 
 ```bash
-npm run check
+npm install
+npx prisma generate
+npx prisma migrate dev --name init
+npm run dev
 ```
 
-Les prédictions sont indicatives et ne garantissent pas un résultat sportif.
+Vérifications :
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+## Routes
+
+`/` affiche les onglets Direct, À venir, Terminés et Tous. `/api/fixtures?date=YYYY-MM-DD` récupère les fixtures ESPN. `/api/match/[id]` calcule les marchés et les scores exacts. `/api/predict` calcule une analyse et demande seulement deux phrases de commentaire à Gemini. `/api/bilan` prépare les statistiques publiques. `/api/cron/grade` est protégé par `CRON_SECRET` et est appelé par Vercel toutes les dix minutes.
+
+Les probabilités sont figées au moment de la publication et les marchés doivent être notés à partir des données du match, jamais par l’IA. Les prédictions sont indicatives, réservées aux adultes et ne garantissent aucun gain.

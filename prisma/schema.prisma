@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Fixture {
+  id           String       @id
+  league       String
+  home         String
+  away         String
+  kickoff      DateTime
+  status       String
+  homeScore    Int?
+  awayScore    Int?
+  homeCorners  Int?
+  awayCorners  Int?
+  homeCards    Int?
+  awayCards    Int?
+  xgHome       Float?
+  xgAway       Float?
+  markets      Market[]
+  predictions  Prediction[]
+  createdAt    DateTime     @default(now())
+
+  @@index([kickoff, status])
+}
+
+model Market {
+  id            String   @id @default(cuid())
+  fixtureId     String
+  fixture       Fixture  @relation(fields: [fixtureId], references: [id])
+  key           String
+  option        String
+  modelProb     Float
+  openOdds      Float?
+  closeOdds     Float?
+  lambdaHome    Float
+  lambdaAway    Float
+  modelVersion  String
+  generatedAt   DateTime @default(now())
+  settledAt     DateTime?
+  result        String?
+
+  @@index([fixtureId, key, generatedAt])
+}
+
+model Prediction {
+  id            String   @id @default(cuid())
+  fixtureId     String
+  fixture       Fixture  @relation(fields: [fixtureId], references: [id])
+  marketKey     String
+  option        String
+  probability   Float
+  odds          Float
+  analysis      String?
+  createdAt     DateTime @default(now())
+  settledAt     DateTime?
+  result        String?
+
+  @@index([createdAt])
+}
