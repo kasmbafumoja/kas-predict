@@ -1,92 +1,92 @@
-import OpenAI from "openai";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
+const predictionSchema = {
+  type: "object",
+  properties: {
+    match_corrige: { type: "string" },
+    date_analyse: { type: "string" },
+    niveau_donnees: { type: "string" },
+    analyse_globale: { type: "string" },
+    score_exact: {
+      type: "object",
+      properties: {
+        score: { type: "string" },
+        probabilite: { type: "number" },
+        alternative: { type: "string" }
+      },
+      required: ["score", "probabilite", "alternative"]
+    },
+    events: {
+      type: "object",
+      properties: {
+        issue_1N2: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        double_chance: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        plus_moins_25: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        btts: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        nombre_buts: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        corners: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        cartons_jaunes: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        buteur_top1: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        mi_temps: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] },
+        premier_buteur: { type: "object", properties: { option: { type: "string" }, probabilite: { type: "number" } }, required: ["option", "probabilite"] }
+      },
+      required: ["issue_1N2", "double_chance", "plus_moins_25", "btts", "nombre_buts", "corners", "cartons_jaunes", "buteur_top1", "mi_temps", "premier_buteur"]
+    },
+    pari_le_plus_sur: { type: "object", properties: { selection: { type: "string" }, confiance: { type: "number" } }, required: ["selection", "confiance"] },
+    pari_equilibre: { type: "object", properties: { selection: { type: "string" }, confiance: { type: "number" } }, required: ["selection", "confiance"] },
+    pari_plus_risque: { type: "object", properties: { selection: { type: "string" }, confiance: { type: "number" } }, required: ["selection", "confiance"] },
+    conseil_final: { type: "string" }
+  },
+  required: ["match_corrige", "date_analyse", "niveau_donnees", "analyse_globale", "score_exact", "events", "pari_le_plus_sur", "pari_equilibre", "pari_plus_risque", "conseil_final"]
+};
 
-export default async function handler(req, res){
-  if(req.method !== "POST"){
-    return res.status(405).json({success:false, error:"Méthode non autorisée"});
-  }
+const systemPrompt = `Tu es KAS PREDICT, l'analyste football officiel créé par Kas Fumoja.
+Analyse le match fourni avec une approche prudente, claire et utile. La date courante est ${new Date().toISOString().slice(0, 10)}.
+Tu dois répondre uniquement en JSON conforme au schéma demandé.
+
+Règles importantes :
+- N'invente jamais de club, compétition, joueur, blessure ou statistique récente.
+- Si les données réelles manquent, indique-le dans niveau_donnees et réduis la confiance. Pour un buteur, utilise "Donnée indisponible" plutôt que d'inventer un nom.
+- Toutes les probabilités sont des nombres entre 0 et 100, sans symbole %.
+- Le score exact est une estimation très incertaine : donne un score principal et une alternative.
+- Donne des choix distincts pour le pari sûr, équilibré et risqué.
+- Réponds en français, avec des phrases courtes.\n`;
+
+function jsonResponse(res, status, body) {
+  res.status(status).json(body);
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return jsonResponse(res, 405, { success: false, error: "Méthode non autorisée" });
+  if (!process.env.GEMINI_API_KEY) return jsonResponse(res, 500, { success: false, error: "GEMINI_API_KEY n'est pas configurée dans l'environnement serveur." });
+
+  const match = typeof req.body?.match === "string" ? req.body.match.trim().slice(0, 180) : "";
+  if (match.length < 5) return jsonResponse(res, 400, { success: false, error: "Indique un match valide, par exemple : Arsenal vs Chelsea." });
 
   try {
-    const { match } = req.body;
-
-    if(!match || match.length < 5){
-      return res.json({success:false, error:"Match invalide"});
-    }
-
-    const systemPrompt = `
-Tu es **KAS UNIVERSE PREDICTOR**, expert mondial en data-football et analyste tipster professionnel.
-Pour chaque match fourni, tu dois analyser et fournir **probabilités et conseils** pour les 11 types d'événements suivants :
-
-1. Issue du match (1N2)
-2. Double Chance
-3. Plus/Moins 2.5 Buts
-4. Les deux équipes marquent (BTTS Oui/Non)
-5. Nombre exact de buts (fourchette)
-6. Total Corners (Over/Under)
-7. Total Cartons Jaunes
-8. Buteur probable (Top 1)
-9. Résultat à la mi-temps
-10. Équipe qui marque en premier
-11. Score exact le plus probable
-
-**Instructions strictes :**
-- Analyse toutes les options possibles et ne garde que les **options favorables**.
-- Donne un **pari sûr**, un **pari équilibré**, et un **pari risqué**.
-- Ajoute un **conseil final**.
-- Ne jamais inventer de clubs ni de joueurs inexistants.
-- Raisonne comme un **analyste tipster professionnel**.
-- Fournis **probabilités ou niveaux de confiance** pour chaque option.
-
-**Réponds STRICTEMENT sous ce format JSON :**
-
-{
-  "match_corrige": "",
-  "analyse_globale": "",
-  "events": {
-    "issue_1N2": {"option":"", "probabilite":""},
-    "double_chance": {"option":"", "probabilite":""},
-    "plus_moins_25": {"option":"", "probabilite":""},
-    "btts": {"option":"", "probabilite":""},
-    "nombre_buts": {"option":"", "probabilite":""},
-    "corners": {"option":"", "probabilite":""},
-    "cartons_jaunes": {"option":"", "probabilite":""},
-    "buteur_top1": {"option":"", "probabilite":""},
-    "mi_temps": {"option":"", "probabilite":""},
-    "premier_buteur": {"option":"", "probabilite":""},
-    "score_exact": {"option":"", "probabilite":""}
-  },
-  "pari_le_plus_sur":{"selection":"","confiance":""},
-  "pari_equilibre":{"selection":"","confiance":""},
-  "pari_plus_risque":{"selection":"","confiance":""},
-  "conseil_final":""
-}
-`;
-
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      temperature: 0.35,
-      messages:[
-        {role:"system", content:systemPrompt},
-        {role:"user", content:`Analyse ce match : "${match}"`}
-      ]
+    const response = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: `Analyse ce match : ${match}` }] }],
+        generationConfig: { temperature: 0.25, responseMimeType: "application/json", responseSchema: predictionSchema }
+      })
     });
 
-    const content = completion.choices[0].message.content.trim();
-
-    let prediction;
-    try{
-      prediction = JSON.parse(content);
-    } catch(err){
-      return res.json({success:false, error:"Réponse IA invalide", raw:content});
+    const payload = await response.json();
+    if (!response.ok) {
+      console.error("Gemini error", response.status, payload);
+      return jsonResponse(res, 502, { success: false, error: "Gemini n'est pas disponible actuellement. Vérifie la clé et le quota." });
     }
 
-    return res.json({success:true, prediction});
-
-  } catch(err){
-    console.error(err);
-    return res.status(500).json({success:false, error:"Erreur serveur", details:err.message});
+    const content = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!content) return jsonResponse(res, 502, { success: false, error: "Réponse Gemini vide." });
+    const prediction = JSON.parse(content);
+    return jsonResponse(res, 200, { success: true, prediction });
+  } catch (error) {
+    console.error("Prediction error", error);
+    return jsonResponse(res, 500, { success: false, error: "Erreur serveur pendant l'analyse." });
   }
 }

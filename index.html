@@ -1,334 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAS UNIVERSE ⚡ Predictor</title>
-
-<style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:"Segoe UI", Roboto, sans-serif;
-}
-
-body{
-  min-height:100vh;
-  color:#fff;
-  background:
-    radial-gradient(circle at 15% 20%, #9b00ff, transparent 40%),
-    radial-gradient(circle at 85% 30%, #00b3ff, transparent 40%),
-    radial-gradient(circle at 50% 85%, #00ffd5, transparent 45%),
-    linear-gradient(135deg,#05050a,#0b0b18);
-  background-attachment: fixed;
-  animation:hue 14s infinite alternate;
-}
-
-@keyframes hue{
-  0%{filter:hue-rotate(0deg)}
-  100%{filter:hue-rotate(360deg)}
-}
-
-.background-text{
-  position:fixed;
-  inset:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  font-size:9vw;
-  font-weight:900;
-  opacity:0.06;
-  pointer-events:none;
-  animation:float 6s infinite ease-in-out;
-  text-shadow:0 0 30px #9b00ff,0 0 60px #00b3ff;
-  z-index: -1;
-}
-
-@keyframes float{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-25px)}
-}
-
-.container{
-  max-width:700px;
-  margin:auto;
-  padding:40px 20px;
-}
-
-.card{
-  background:rgba(10,10,25,.75);
-  backdrop-filter:blur(20px);
-  border-radius:28px;
-  padding:30px;
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow:
-    0 0 40px rgba(155,0,255,.3),
-    0 0 90px rgba(0,179,255,.2);
-}
-
-h1{
-  text-align:center;
-  margin-bottom:8px;
-  font-size:2.2em;
-  background: linear-gradient(to right, #00ffd5, #9b00ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.subtitle{
-  text-align:center;
-  opacity:.8;
-  margin-bottom:30px;
-  font-size: 0.9em;
-}
-
-input,button{
-  width:100%;
-  padding:16px;
-  border-radius:16px;
-  border:none;
-  margin-top:15px;
-  font-size:1em;
-  outline: none;
-}
-
-input{
-  background:rgba(0,0,0,0.4);
-  color:#fff;
-  border: 1px solid #333;
-  transition: 0.3s;
-}
-
-input:focus{
-  border-color: #00ffd5;
-  box-shadow: 0 0 15px rgba(0,255,213,0.3);
-}
-
-button#btn{
-  background:linear-gradient(135deg,#00ffd5,#9b00ff,#ff2aa1);
-  color:#000;
-  font-weight:900;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  cursor:pointer;
-  box-shadow:0 0 25px rgba(0,255,213,.5);
-  transition:.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-button#btn:hover{
-  transform:scale(1.03);
-  box-shadow:0 0 40px rgba(255,42,161,.7);
-}
-
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-  transform: scale(1) !important;
-}
-
-.result{
-  margin-top:30px;
-  animation:fade .5s ease-out;
-}
-
-/* Loader pro */
-.loader {
-  width: 60px;
-  height: 60px;
-  margin: 40px auto;
-  border: 6px solid rgba(255,255,255,0.1);
-  border-top: 6px solid #00ffd5;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0%{transform:rotate(0deg);}
-  100%{transform:rotate(360deg);}
-}
-
-@keyframes fade{
-  from{opacity:0;transform:translateY(20px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-/* Styles des Badges pour les types de pari */
-.badge {
-  padding: 15px;
-  border-radius: 18px;
-  margin: 12px 0;
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 5px solid transparent;
-  transition: 0.3s;
-}
-
-.pari-sur { border-left-color: #00ffd5; background: rgba(0, 255, 213, 0.1); }
-.pari-equilibre { border-left-color: #ffd700; background: rgba(255, 215, 0, 0.1); }
-.pari-risque { border-left-color: #ff4d4d; background: rgba(255, 77, 77, 0.1); }
-
-.label-type {
-  font-size: 10px;
-  font-weight: bold;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 4px;
-  opacity: 0.8;
-}
-
-hr{
-  border:none;
-  height:1px;
-  background:linear-gradient(to right,transparent,#00ffd5,transparent);
-  margin:25px 0;
-}
-
-.share-btn {
-  background: #25d366;
-  color: white;
-  padding: 10px;
-  border-radius: 12px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  margin-top: 15px;
-  width: 100%;
-}
-
-.footer{
-  margin-top:25px;
-  display:flex;
-  justify-content:center;
-  gap:25px;
-  font-size:13px;
-  opacity:.85;
-}
-
-.footer a{
-  color:#00ffd5;
-  text-decoration:none;
-}
-
-@media(max-width:600px){
-  h1{font-size:1.6em}
-  .background-text{font-size:13vw}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Kas Predict — probabilités football et scores exacts assistés par Gemini.">
+  <title>Kas Predict — Analyse football</title>
+  <style>
+    :root{--bg:#07111f;--panel:#0d1b2e;--panel-2:#10243b;--text:#edf5ff;--muted:#9fb1c8;--line:#1f3854;--mint:#5eead4;--blue:#60a5fa;--gold:#f7c948;--red:#fb7185;--shadow:0 24px 70px #02081766}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 10% 0%,#123c52 0,transparent 34%),radial-gradient(circle at 100% 10%,#1d2452 0,transparent 32%),var(--bg)}
+    button,input{font:inherit}.shell{width:min(1080px,100%);margin:auto;padding:28px 18px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--mint),var(--blue));color:#06121d;font-weight:900;font-size:21px;box-shadow:0 10px 30px #5eead444}.brand strong{display:block;font-size:18px;letter-spacing:.02em}.brand small{color:var(--muted)}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch;margin-bottom:22px}.hero-card,.panel{background:linear-gradient(145deg,#10253bde,#0b1829e8);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.hero-card{padding:28px}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.hero h1{margin:10px 0 12px;font-size:clamp(30px,5vw,54px);line-height:1.02;letter-spacing:-.05em}.hero h1 span{color:var(--mint)}.hero p{max-width:590px;color:var(--muted);margin:0}.trust{padding:22px;display:flex;flex-direction:column;justify-content:space-between}.trust h3{margin:0 0 14px;font-size:16px}.trust ul{padding:0;margin:0;list-style:none;color:var(--muted)}.trust li{padding:8px 0;border-bottom:1px solid #ffffff0d}.trust li:last-child{border:0}.trust b{color:var(--text)}
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 12px}.section-title h2{margin:0;font-size:20px}.section-title p{margin:0;color:var(--muted);font-size:13px}.fixtures{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.fixture{width:100%;text-align:left;color:var(--text);background:#ffffff08;border:1px solid var(--line);border-radius:16px;padding:15px;cursor:pointer;transition:.2s}.fixture:hover,.fixture:focus-visible{border-color:var(--mint);transform:translateY(-2px);outline:0}.fixture .league{display:block;color:var(--mint);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.fixture strong{display:block;margin:8px 0 7px;font-size:14px}.fixture time{color:var(--muted);font-size:12px}.empty{grid-column:1/-1;color:var(--muted);padding:20px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+    .panel{padding:22px;margin-top:22px}.form-row{display:flex;gap:10px}.form-row input{min-width:0;flex:1;padding:14px 16px;border-radius:13px;color:var(--text);background:#071321;border:1px solid var(--line);outline:0}.form-row input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #5eead41c}.primary{border:0;border-radius:13px;padding:0 20px;background:linear-gradient(135deg,var(--mint),var(--blue));color:#06121d;font-weight:900;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.hint{margin:10px 0 0;color:var(--muted);font-size:12px}.result{margin-top:22px}.loader{width:34px;height:34px;border:3px solid #ffffff1c;border-top-color:var(--mint);border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}@keyframes spin{to{transform:rotate(360deg)}}
+    .result-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}.result-head h2{font-size:22px;margin:0 0 6px}.result-head p{margin:0;color:var(--muted)}.confidence{min-width:150px;padding:14px;border-radius:15px;background:#5eead412;text-align:center}.confidence small{display:block;color:var(--muted);font-size:11px}.confidence strong{display:block;color:var(--mint);font-size:24px}.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.score-card{padding:18px;border-radius:17px;background:linear-gradient(135deg,#1c3d55,#123047);border:1px solid #5eead44d}.score-card small{color:var(--mint);text-transform:uppercase;font-weight:800;font-size:11px}.score{display:block;margin:4px 0;font-size:36px;letter-spacing:.05em}.score-card p{margin:0;color:var(--muted);font-size:12px}.analysis{color:#cbd8e8;margin:0 0 18px}.events{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.event{padding:13px;border:1px solid #ffffff10;border-radius:14px;background:#ffffff06}.event small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.event strong{display:block;margin-top:4px}.prob{color:var(--mint);font-weight:800}.bets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.bet{padding:14px;border-radius:14px;border-left:3px solid var(--mint);background:#5eead40d}.bet.gold{border-color:var(--gold);background:#f7c9480d}.bet.red{border-color:var(--red);background:#fb71850d}.bet small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.bet strong{display:block;margin:5px 0}.bet span{font-size:12px;color:var(--muted)}.share{display:inline-flex;margin-top:18px;padding:11px 15px;border-radius:12px;background:#25d366;color:white;text-decoration:none;font-weight:800}.warning{margin:18px 0 0;color:var(--muted);font-size:12px}.footer{display:flex;justify-content:space-between;gap:16px;margin-top:28px;color:var(--muted);font-size:12px}.footer a{color:var(--mint);text-decoration:none}
+    @media(max-width:760px){.hero{grid-template-columns:1fr}.fixtures{grid-template-columns:repeat(2,1fr)}.bets{grid-template-columns:1fr}.result-head{display:block}.confidence{margin-top:14px}.confidence strong{display:inline;margin-left:5px}.form-row{display:block}.primary{width:100%;height:48px;margin-top:10px}.events{grid-template-columns:1fr}}
+    @media(max-width:430px){.shell{padding:18px 13px 30px}.fixtures{grid-template-columns:1fr}.topbar{align-items:flex-start}.status{display:none}.hero-card,.panel{border-radius:19px;padding:18px}.score-grid{grid-template-columns:1fr}}
+  </style>
 </head>
-
 <body>
-
-<div class="background-text">
-  TERMUX MD<br>
-  KAS UNIVERSE<br>
-  MAÎTRE DU CYBER
-</div>
-
-<div class="container">
-  <div class="card">
-    <h1>⚽ KAS UNIVERSE</h1>
-    <p class="subtitle">Analyseur de Match par Intelligence Artificielle</p>
-
-    <input id="match" placeholder="Ex: Real Madrid vs Barcelone">
-    <button id="btn" onclick="predict()">🔮 Lancer l'Analyse</button>
-
-    <div id="output" class="result"></div>
-  </div>
-
-  <div class="footer">
-    <a href="https://wa.me/243994158410" target="_blank">💬 Créateur</a>
-    <a href="https://chat.whatsapp.com/LFH4eyfVymkJriNFUwas4o" target="_blank">🟢 Groupe</a>
-  </div>
-</div>
-
+  <main class="shell">
+    <header class="topbar"><div class="brand"><div class="mark">K</div><div><strong>KAS PREDICT</strong><small>par Kas Fumoja</small></div></div><div class="status"><span class="dot"></span>Analyse assistée par Gemini</div></header>
+    <section class="hero"><div class="hero-card"><span class="eyebrow">Football intelligence</span><h1>Les matchs du jour,<br><span>lus autrement.</span></h1><p>Choisis une affiche ou saisis ton match. Kas Predict estime les probabilités, le score exact et les scénarios clés avec une approche transparente.</p></div><aside class="trust"><h3>Une analyse utile, pas une promesse</h3><ul><li><b>01</b> Probabilités par marché</li><li><b>02</b> Score exact + alternative</li><li><b>03</b> Niveau de confiance visible</li><li><b>04</b> Aucune clé exposée dans le navigateur</li></ul></aside></section>
+    <section><div class="section-title"><div><h2>Matchs du jour</h2><p id="date-label">Chargement des affiches…</p></div><button class="fixture" id="refresh" style="width:auto;padding:8px 12px;font-size:12px">Actualiser</button></div><div class="fixtures" id="fixtures"><div class="empty">Recherche des matchs disponibles…</div></div></section>
+    <section class="panel"><div class="section-title" style="margin-top:0"><div><h2>Analyser une affiche</h2><p>Les noms des équipes doivent être précis.</p></div></div><form id="form"><div class="form-row"><input id="match" maxlength="180" placeholder="Ex. Arsenal vs Chelsea" autocomplete="off"><button class="primary" id="btn">Analyser le match</button></div></form><p class="hint">Les prédictions sont indicatives. Elles ne garantissent jamais un résultat.</p><div class="result" id="output"></div></section>
+    <footer class="footer"><span>© 2026 Kas Predict · Créateur : Kas Fumoja</span><a href="https://wa.me/243994158410" target="_blank" rel="noreferrer">Contacter le créateur</a></footer>
+  </main>
 <script>
-async function predict(){
-  const matchInput = document.getElementById("match");
-  const match = matchInput.value.trim();
-  const output = document.getElementById("output");
-  const btn = document.getElementById("btn");
-
-  if(!match){
-    output.innerHTML="<p style='color:#ff4d4d; text-align:center;'>❌ Veuillez entrer un match</p>";
-    return;
-  }
-
-  btn.disabled = true;
-
-  // Loader pro
-  output.innerHTML = `<div class="loader"></div>`;
-
-  try {
-    const res = await fetch("/api/predict", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({match})
-    });
-
-    const data = await res.json();
-
-    if(!data.success){
-      output.innerHTML = "❌ " + (data.error || "Analyse impossible actuellement");
-      btn.disabled = false;
-      return;
-    }
-
-    const p = data.prediction;
-
-    const shareText = encodeURIComponent(`⚡ *PRONOSTIC KAS UNIVERSE* ⚡\n⚽ Match: ${p.match_corrige}\n💎 Sûr: ${p.pari_le_plus_sur.selection}\n📊 Confiance: ${p.pari_le_plus_sur.confiance}`);
-
-    output.innerHTML = `
-      <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 15px; margin-bottom: 20px;">
-        <h3 style="color:#00ffd5; margin-bottom: 5px;">📌 ${p.match_corrige}</h3>
-        <p style="font-size: 14px; line-height: 1.4;">${p.analyse_globale}</p>
-      </div>
-
-      <h4>🎯 Événements du match</h4>
-      ${Object.entries(p.events).map(([key, value])=>`
-        <div class="badge">
-          <span class="label-type">${key.replace(/_/g,' ').toUpperCase()}</span>
-          <strong>${value.option}</strong> - <span style="color:#00ffd5;">${value.probabilite}</span>
-        </div>
-      `).join('')}
-
-      <div class="badge pari-sur">
-        <span class="label-type">💎 Pari le plus sûr</span>
-        <strong>${p.pari_le_plus_sur.selection}</strong>
-        <div style="font-size: 12px; margin-top:5px; color: #00ffd5;">Probabilité: ${p.pari_le_plus_sur.confiance}</div>
-      </div>
-
-      <div class="badge pari-equilibre">
-        <span class="label-type">⚖️ Pari Équilibré</span>
-        <strong>${p.pari_equilibre.selection}</strong>
-        <div style="font-size: 12px; margin-top:5px; color: #ffd700;">Probabilité: ${p.pari_equilibre.confiance}</div>
-      </div>
-
-      <div class="badge pari-risque">
-        <span class="label-type">⚠️ Pari Risqué</span>
-        <strong>${p.pari_plus_risque.selection}</strong>
-        <div style="font-size: 12px; margin-top:5px; color: #ff4d4d;">Probabilité: ${p.pari_plus_risque.confiance}</div>
-      </div>
-
-      <a href="https://wa.me/?text=${shareText}" class="share-btn">
-         📤 Partager ce pronostic
-      </a>
-
-      <hr>
-      <p style="opacity:.7; font-size:12px; text-align:center;">
-        ⚠️ <strong>Conseil :</strong> ${p.conseil_final}
-      </p>
-    `;
-
-  } catch(e) {
-    output.innerHTML = "❌ Erreur de connexion au serveur";
-  } finally {
-    btn.disabled = false;
-  }
-}
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const pct = (value) => `${Math.max(0, Math.min(100, Number(value) || 0))}%`;
+const labels = {issue_1N2:'Issue du match',double_chance:'Double chance',plus_moins_25:'Plus / moins 2,5 buts',btts:'Les deux équipes marquent',nombre_buts:'Nombre de buts',corners:'Corners',cartons_jaunes:'Cartons jaunes',buteur_top1:'Buteur probable',mi_temps:'Résultat à la mi-temps',premier_buteur:'Équipe qui marque en premier'};
+function formatDate(value){try{return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(value))}catch{return 'Horaire à confirmer'}}
+async function loadToday(){const box=$('fixtures');try{const r=await fetch('/api/today');const data=await r.json();$('date-label').textContent=data.date?`Affiches du ${new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long'}).format(new Date(data.date+'T12:00:00'))}`:'Sélection du jour';if(!data.success||!data.matches?.length){box.innerHTML='<div class="empty">Aucune affiche publique disponible pour cette date. Saisis ton match ci-dessous.</div>';return}box.innerHTML=data.matches.map(m=>`<button class="fixture" data-match="${escapeHtml(m.match)}"><span class="league">${escapeHtml(m.league)}</span><strong>${escapeHtml(m.home)}<br>vs ${escapeHtml(m.away)}</strong><time>${formatDate(m.start)}</time></button>`).join('');box.querySelectorAll('[data-match]').forEach(b=>b.addEventListener('click',()=>{$('match').value=b.dataset.match;$('match').focus();window.scrollTo({top:$('form').offsetTop-20,behavior:'smooth'})}))}catch{box.innerHTML='<div class="empty">Le calendrier est indisponible. La saisie manuelle reste active.</div>';}}
+function eventCards(events){return Object.entries(events||{}).map(([key,value])=>`<div class="event"><small>${escapeHtml(labels[key]||key.replaceAll('_',' '))}</small><strong>${escapeHtml(value.option)}</strong><span class="prob">${pct(value.probabilite)}</span></div>`).join('')}
+function betCard(title,bet,kind=''){return `<div class="bet ${kind}"><small>${title}</small><strong>${escapeHtml(bet?.selection)}</strong><span>Confiance : ${pct(bet?.confiance)}</span></div>`}
+function renderPrediction(p){const share=encodeURIComponent(`KAS PREDICT — ${p.match_corrige}\nScore exact estimé : ${p.score_exact?.score} (${pct(p.score_exact?.probabilite)})\nPari prudent : ${p.pari_le_plus_sur?.selection}\nAnalyse par Kas Fumoja`);$('output').innerHTML=`<div class="result-head"><div><h2>${escapeHtml(p.match_corrige)}</h2><p>${escapeHtml(p.niveau_donnees||'Analyse statistique')} · ${escapeHtml(p.date_analyse||'')}</p></div><div class="confidence"><small>Confiance principale</small><strong>${pct(p.pari_le_plus_sur?.confiance)}</strong></div></div><div class="score-grid"><div class="score-card"><small>Score exact le plus probable</small><span class="score">${escapeHtml(p.score_exact?.score)}</span><p>${pct(p.score_exact?.probabilite)} de probabilité estimée</p></div><div class="score-card"><small>Alternative</small><span class="score">${escapeHtml(p.score_exact?.alternative)}</span><p>Scénario secondaire à surveiller</p></div></div><p class="analysis">${escapeHtml(p.analyse_globale)}</p><div class="events">${eventCards(p.events)}</div><div class="bets">${betCard('Pari prudent',p.pari_le_plus_sur)}${betCard('Pari équilibré',p.pari_equilibre,'gold')}${betCard('Pari audacieux',p.pari_plus_risque,'red')}</div><a class="share" href="https://wa.me/?text=${share}" target="_blank" rel="noreferrer">Partager sur WhatsApp</a><p class="warning">Conseil : ${escapeHtml(p.conseil_final)}</p>`}
+$('form').addEventListener('submit',async(e)=>{e.preventDefault();const match=$('match').value.trim();if(match.length<5){$('output').innerHTML='<p style="color:var(--red)">Entre une affiche valide, par exemple : Arsenal vs Chelsea.</p>';return}const btn=$('btn');btn.disabled=true;btn.textContent='Analyse en cours…';$('output').innerHTML='<div class="loader" aria-label="Chargement"></div>';try{const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({match})});const d=await r.json();if(!d.success)throw new Error(d.error);renderPrediction(d.prediction)}catch(err){$('output').innerHTML=`<p style="color:var(--red)">${escapeHtml(err.message||'Analyse indisponible actuellement.')}</p>`}finally{btn.disabled=false;btn.textContent='Analyser le match'}});
+$('refresh').addEventListener('click',loadToday);loadToday();
 </script>
-
 </body>
 </html>
